@@ -51,6 +51,9 @@ async function getOAppAddressByEid(
         : wrapper.contract.address || ''
 }
 
+/**
+ * Sends an OFT transfer from an EVM source chain to a destination chain via LayerZero.
+ */
 export async function sendEvm(
     {
         srcEid,

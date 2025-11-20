@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: UNLICENSED
+// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.22;
 
 // Mock imports
@@ -14,13 +14,10 @@ import { SendParam, OFTReceipt } from "@layerzerolabs/oft-evm/contracts/interfac
 import { MessagingFee, MessagingReceipt } from "@layerzerolabs/oft-evm/contracts/OFTCore.sol";
 import { OFTComposeMsgCodec } from "@layerzerolabs/oft-evm/contracts/libs/OFTComposeMsgCodec.sol";
 
-// Forge imports
-import "forge-std/console.sol";
-
 // DevTools imports
 import { TestHelperOz5 } from "@layerzerolabs/test-devtools-evm-foundry/contracts/TestHelperOz5.sol";
 
-contract MyNativeOFTAdapterTest is TestHelperOz5 {
+contract ConfluxNativeOFTAdapterTest is TestHelperOz5 {
     using OptionsBuilder for bytes;
 
     uint32 private aEid = 1;
@@ -156,6 +153,4 @@ contract MyNativeOFTAdapterTest is TestHelperOz5 {
         assertEq(composer.executor(), address(this));
         assertEq(composer.extraData(), composerMsg_); // default to setting the extraData to the message as well to test
     }
-
-    // TODO import the rest of native oft adapter tests?
 }

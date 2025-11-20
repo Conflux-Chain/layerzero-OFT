@@ -14,24 +14,13 @@ import { HardhatUserConfig, HttpNetworkAccountsUserConfig } from 'hardhat/types'
 import { EndpointId } from '@layerzerolabs/lz-definitions'
 import './tasks/sendOFT'
 
-// Set your preferred authentication method
-//
-// If you prefer using a mnemonic, set a MNEMONIC environment variable
-// to a valid mnemonic
-const MNEMONIC = process.env.MNEMONIC
-
-// If you prefer to be authenticated using a private key, set a PRIVATE_KEY environment variable
-const PRIVATE_KEY = process.env.PRIVATE_KEY
-
-const accounts: HttpNetworkAccountsUserConfig | undefined = MNEMONIC
-    ? { mnemonic: MNEMONIC }
-    : PRIVATE_KEY
-      ? [PRIVATE_KEY]
-      : undefined
+const accounts: HttpNetworkAccountsUserConfig | undefined = process.env.PRIVATE_KEY
+    ? [process.env.PRIVATE_KEY]
+    : undefined
 
 if (accounts == null) {
     console.warn(
-        'Could not find MNEMONIC or PRIVATE_KEY environment variables. It will not be possible to execute transactions in your example.'
+        'Could not find PRIVATE_KEY environment variables. It will not be possible to execute transactions in your example.'
     )
 }
 
@@ -53,14 +42,36 @@ const config: HardhatUserConfig = {
         ],
     },
     networks: {
-        'arbitrum-sepolia': {
-            eid: EndpointId.ARBSEP_V2_TESTNET,
-            url: process.env.RPC_URL_ARB_SEPOLIA || 'https://arbitrum-sepolia.gateway.tenderly.co',
+        /** MAINNET */
+        'conflux-mainnet': {
+            eid: EndpointId.CONFLUX_V2_MAINNET,
+            url: process.env.RPC_URL_CONFLUX_MAINNET || 'https://conflux-espace.blockpi.network/v1/rpc/public',
             accounts,
         },
-        'base-sepolia': {
-            eid: EndpointId.BASESEP_V2_TESTNET,
-            url: process.env.RPC_URL_BASE_SEPOLIA || 'https://base-sepolia.gateway.tenderly.co',
+        'ethereum-mainnet': {
+            eid: EndpointId.ETHEREUM_V2_MAINNET,
+            url: process.env.RPC_URL_ETHEREUM_MAINNET || 'https://eth.llamarpc.com',
+            accounts,
+        },
+        'klaytn-mainnet': {
+            eid: EndpointId.KLAYTN_V2_MAINNET,
+            url: process.env.RPC_URL_KLAYTN_MAINNET || 'https://rpc.ankr.com/klaytn',
+            accounts,
+        },
+        'hyperliquid-mainnet': {
+            eid: EndpointId.HYPERLIQUID_V2_MAINNET,
+            url: process.env.RPC_URL_HYPERLIQUID_MAINNET || 'https://rpc.hypurrscan.io',
+            accounts,
+        },
+        /** TESTNET */
+        'conflux-testnet': {
+            eid: EndpointId.CONFLUX_V2_TESTNET,
+            url: process.env.RPC_URL_CONFLUX_TESTNET || 'https://evmtestnet.confluxrpc.com',
+            accounts,
+        },
+        'sepolia-testnet': {
+            eid: EndpointId.SEPOLIA_V2_TESTNET,
+            url: process.env.RPC_URL_SEPOLIA_TESTNET || 'https://ethereum-sepolia.rpc.subquery.network/public',
             accounts,
         },
         hardhat: {

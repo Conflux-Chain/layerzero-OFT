@@ -1,126 +1,69 @@
 <p align="center">
   <a href="https://layerzero.network">
-    <img alt="LayerZero" style="width: 400px" src="https://docs.layerzero.network/img/LayerZero_Logo_White.svg"/>
+    <img alt="LayerZero" style="width: 400px" src="https://docs.layerzero.network/img/LayerZero_Logo_Black.svg"/>
   </a>
 </p>
 
 <p align="center">
-  <a href="https://layerzero.network" style="color: #a77dff">Homepage</a> | <a href="https://docs.layerzero.network/" style="color: #a77dff">Docs</a> | <a href="https://layerzero.network/developers" style="color: #a77dff">Developers</a>
+ <a href="https://docs.layerzero.network/" style="color: #a77dff">LayerZero Docs</a>
 </p>
 
-<h1 align="center">NativeOFTAdapter Example</h1>
+<h1 align="center">Conflux OFT Contracts</h1>
 
-<p align="center">
-  <a href="https://docs.layerzero.network/v2/developers/evm/oft/adapter" style="color: #a77dff">Quickstart</a> | <a href="https://docs.layerzero.network/contracts/oapp-configuration" style="color: #a77dff">Configuration</a> | <a href="https://docs.layerzero.network/contracts/options" style="color: #a77dff">Message Execution Options</a> | <a href="https://docs.layerzero.network/contracts/endpoint-addresses" style="color: #a77dff">Endpoint Addresses</a>
-</p>
+## Overview
 
-<p align="center">Template project for getting started with LayerZero's <code>NativeOFTAdapter</code> contract development.</p>
+Conflux Native Adapter and OFT contracts on Conflux, Ethereum, Kaia (Klaytn) and HyperEVM.
 
-## 1) Developing Contracts
+## Operating This Repo
 
-#### Installing dependencies
+1. Install dependencies with your preferred package manager (e.g. `pnpm install`).
+2. Copy `.env.example` to `.env`, populate `PRIVATE_KEY`, and add any missing `RPC_URL_*` endpoints found in `hardhat.config.ts`.
+3. Compile everything locally with `npx hardhat compile` (or `pnpm run compile`) before deploying.
+4. Use the LayerZero Hardhat tasks below to deploy, wire, and test token flows. Their behavior is driven by the configs in `layerzero.testnet.config.ts` and `layerzero.mainnet.config.ts`.
 
-We recommend using `pnpm` as a package manager (but you can of course use a package manager of your choice):
+## Deployment
 
-```bash
-pnpm install
-```
-
-#### Compiling your contracts
-
-This project supports both `hardhat` and `forge` compilation. By default, the `compile` command will execute both:
+### Testnet
 
 ```bash
-pnpm compile
+# Compile contracts.
+npx hardhat compile
+
+# Deploy OFT contracts. Prompts will appear to confirm HyperEVM block size switching.
+npx hardhat lz:deploy --networks conflux-testnet,sepolia-testnet --ci
+
+# Wire OFT contracts.
+npx hardhat lz:oapp:wire --oapp-config layerzero.testnet.config.ts
 ```
 
-If you prefer one over the other, you can use the tooling-specific commands:
+To verify that the mesh is fully wired, you can test sending tokens:
 
 ```bash
-pnpm compile:forge
-pnpm compile:hardhat
+# Sends 1 $CFX from Conflux to Sepolia
+npx hardhat lz:oft:send --src-eid 40211 --dst-eid 40161 --amount 1 \
+  --to 0xffffffffff \
+  --oapp-config layerzero.testnet.config.ts
 ```
 
-Or adjust the `package.json` to for example remove `forge` build:
+### Mainnet
 
-```diff
-- "compile": "$npm_execpath run compile:forge && $npm_execpath run compile:hardhat",
-- "compile:forge": "forge build",
-- "compile:hardhat": "hardhat compile",
-+ "compile": "hardhat compile"
-```
-
-#### Running tests
-
-Similarly to the contract compilation, we support both `hardhat` and `forge` tests. By default, the `test` command will execute both:
+Mainnet deployments follow the same flow but rely on the accounts and RPC endpoints configured in `.env`. Ensure you have production-ready gas strategies and balances on Conflux, Ethereum, Kaia, and HyperLiquid before running the commands.
 
 ```bash
-pnpm test
+# Compile contracts.
+npx hardhat compile
+
+# Deploy the OFT adapter and tokens across all mainnet EIDs.
+npx hardhat lz:deploy --networks conflux-mainnet,ethereum-mainnet,klaytn-mainnet,hyperliquid-mainnet --ci
+
+# Wire the mesh using the mainnet topology file.
+npx hardhat lz:oapp:wire --oapp-config layerzero.mainnet.config.ts
 ```
 
-If you prefer one over the other, you can use the tooling-specific commands:
+To smoke-test the mainnet mesh, send a small amount through LayerZero. The example below moves 1 $CFX from Conflux (EID `30212`) to Hyperliquid (EID `30367`):
 
 ```bash
-pnpm test:forge
-pnpm test:hardhat
+npx hardhat lz:oft:send --src-eid 30212 --dst-eid 30367 --amount 1 \
+  --to 0xffffffffff \
+  --oapp-config layerzero.mainnet.config.ts
 ```
-
-Or adjust the `package.json` to for example remove `hardhat` tests:
-
-```diff
-- "test": "$npm_execpath test:forge && $npm_execpath test:hardhat",
-- "test:forge": "forge test",
-- "test:hardhat": "$npm_execpath hardhat test"
-+ "test": "forge test"
-```
-
-## 2) Deploying Contracts
-
-Set up deployer wallet/account:
-
-- Rename `.env.example` -> `.env`
-- Choose your preferred means of setting up your deployer wallet/account:
-
-```
-MNEMONIC="test test test test test test test test test test test junk"
-or...
-PRIVATE_KEY="0xabc...def"
-```
-
-- Fund this address with the corresponding chain's native tokens you want to deploy to.
-
-To deploy your contracts to your desired blockchains, run the following command in your project's folder:
-
-```bash
-npx hardhat lz:deploy
-```
-
-> If you need initial tokens on testnet for the EVM OFT, open `contracts/MyOFT.sol` and uncomment `_mint(msg.sender, 100000 * (10 ** 18));` in the constructor. Ensure you remove this line for production.
-
-More information about available CLI arguments can be found using the `--help` flag:
-
-```bash
-npx hardhat lz:deploy --help
-```
-
-## 3) Wire
-
-```bash
-npx hardhat lz:oapp:wire --oapp-config layerzero.config.ts
-```
-
-## 4) Send
-
-```bash
-npx hardhat lz:oft:send --amount 1 --src-eid <SRC_EID> --to <EVM_RECIPIENT> --dst-eid <DST_EID> --extra-lz-receive-options "80000,0"
-```
-
-> `80000` as the gas value is sufficient for most EVM chains. For production, you should profile the gas usage of your pathways.
-
-By following these steps, you can focus more on creating innovative omnichain solutions and less on the complexities of cross-chain communication.
-
-<br></br>
-
-<p align="center">
-  Join our <a href="https://layerzero.network/community" style="color: #a77dff">community</a>! | Follow us on <a href="https://x.com/LayerZero_Labs" style="color: #a77dff">X (formerly Twitter)</a>
-</p>
