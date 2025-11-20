@@ -34,6 +34,9 @@ npx hardhat lz:deploy --networks conflux-testnet,sepolia-testnet --ci
 
 # Wire OFT contracts.
 npx hardhat lz:oapp:wire --oapp-config layerzero.testnet.config.ts
+
+# transfer ownership
+pnpm hardhat lz:ownable:transfer-ownership --oapp-config layerzero.testnet.config.ts
 ```
 
 To verify that the mesh is fully wired, you can test sending tokens:
@@ -58,6 +61,9 @@ npx hardhat lz:deploy --networks conflux-mainnet,ethereum-mainnet,klaytn-mainnet
 
 # Wire the mesh using the mainnet topology file.
 npx hardhat lz:oapp:wire --oapp-config layerzero.mainnet.config.ts
+
+# transfer ownership
+pnpm hardhat lz:ownable:transfer-ownership --oapp-config layerzero.mainnet.config.ts
 ```
 
 To smoke-test the mainnet mesh, send a small amount through LayerZero. The example below moves 1 $CFX from Conflux (EID `30212`) to Hyperliquid (EID `30367`):

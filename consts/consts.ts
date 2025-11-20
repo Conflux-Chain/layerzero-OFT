@@ -51,16 +51,28 @@ const DEFAULT_ENFORCED_OPTIONS: OAppEnforcedOption[] = [
 const REQUIRED_DVNS: string[] = []
 
 const CHAIN_SPECIFIC_OPTIONAL_DVNS: Record<number, string[]> = {
+    // MAINNET
+    [EndpointId.CONFLUX_V2_MAINNET]: ['Canary', 'Horizen', 'Deutsche Telekom'],
+    [EndpointId.ETHEREUM_V2_MAINNET]: ['Canary', 'Horizen', 'Deutsche Telekom'],
+    [EndpointId.KLAYTN_V2_MAINNET]: ['Canary', 'Horizen', 'Deutsche Telekom'],
+    [EndpointId.HYPERLIQUID_V2_MAINNET]: ['Canary', 'Horizen', 'Deutsche Telekom'],
+
+    // Testnet
     [EndpointId.SEPOLIA_V2_TESTNET]: ['LayerZero Labs'],
     [EndpointId.CONFLUX_V2_TESTNET]: ['LayerZero Labs'],
 }
-const DEFAULT_OPTIONAL_DVNS: string[] = ['Canary', 'Horizen', 'Deutsche Telekom']
 
 const CHAIN_SPECIFIC_OPTIONAL_DVNS_THRESHOLD: Record<number, number> = {
+    // MAINNET
+    [EndpointId.CONFLUX_V2_MAINNET]: 2,
+    [EndpointId.ETHEREUM_V2_MAINNET]: 2,
+    [EndpointId.HYPERLIQUID_V2_MAINNET]: 2,
+    [EndpointId.KLAYTN_V2_MAINNET]: 2,
+
+    // TESTNET
     [EndpointId.SEPOLIA_V2_TESTNET]: 1,
     [EndpointId.CONFLUX_V2_TESTNET]: 1,
 }
-const OPTIONAL_DVNS_THRESHOLD = 2
 
 const CHAIN_SPECIFIC_CONFIRMATIONS: Record<number, number> = {
     // TESTNET
@@ -71,27 +83,46 @@ const CHAIN_SPECIFIC_CONFIRMATIONS: Record<number, number> = {
     [EndpointId.CONFLUX_V2_MAINNET]: 55,
     [EndpointId.ETHEREUM_V2_MAINNET]: 15,
     [EndpointId.HYPERLIQUID_V2_MAINNET]: 1,
-    [EndpointId.KLAYTN_V2_MAINNET]: 5, // default 5
+    [EndpointId.KLAYTN_V2_MAINNET]: 5,
 }
-const DEFAULT_CONFIRMATIONS = 5
 
 // ------------------CONTRACT ROLES --------------
 const OWNERS: Record<number, string> = {
-    [EndpointId.CONFLUX_V2_TESTNET]: '0x5e6e4f234c7Ad525700fcF5B7862589950589ed5',
-    [EndpointId.SEPOLIA_V2_TESTNET]: '0x5e6e4f234c7Ad525700fcF5B7862589950589ed5',
+    // MAINNET
+    [EndpointId.CONFLUX_V2_MAINNET]: '0x6646194A17071A07c707f661aF4014999270fb7F',
+    [EndpointId.ETHEREUM_V2_MAINNET]: '0x6646194A17071A07c707f661aF4014999270fb7F',
+    [EndpointId.HYPERLIQUID_V2_MAINNET]: '0x6646194A17071A07c707f661aF4014999270fb7F',
+    [EndpointId.KLAYTN_V2_MAINNET]: '0x6646194A17071A07c707f661aF4014999270fb7F',
+
+    // TESTNET
+    [EndpointId.CONFLUX_V2_TESTNET]: '0x6646194A17071A07c707f661aF4014999270fb7F',
+    [EndpointId.SEPOLIA_V2_TESTNET]: '0x6646194A17071A07c707f661aF4014999270fb7F',
 }
-const DEFAULT_OWNER = '0x6646194A17071A07c707f661aF4014999270fb7F'
 
 const DELEGATES: Record<number, string> = {
-    [EndpointId.CONFLUX_V2_TESTNET]: '0x5e6e4f234c7Ad525700fcF5B7862589950589ed5',
-    [EndpointId.SEPOLIA_V2_TESTNET]: '0x5e6e4f234c7Ad525700fcF5B7862589950589ed5',
+    // MAINNET
+    [EndpointId.CONFLUX_V2_MAINNET]: '0x6646194A17071A07c707f661aF4014999270fb7F',
+    [EndpointId.ETHEREUM_V2_MAINNET]: '0x6646194A17071A07c707f661aF4014999270fb7F',
+    [EndpointId.HYPERLIQUID_V2_MAINNET]: '0x6646194A17071A07c707f661aF4014999270fb7F',
+    [EndpointId.KLAYTN_V2_MAINNET]: '0x6646194A17071A07c707f661aF4014999270fb7F',
+
+    // TESTNET
+    [EndpointId.CONFLUX_V2_TESTNET]: '0x6646194A17071A07c707f661aF4014999270fb7F',
+    [EndpointId.SEPOLIA_V2_TESTNET]: '0x6646194A17071A07c707f661aF4014999270fb7F',
 }
-const DEFAULT_DELEGATE = '0x6646194A17071A07c707f661aF4014999270fb7F'
 
 export const getContractConfig = (eid: number) => {
+    const owner = OWNERS[eid]
+    if (!owner) {
+        throw new Error(`No owner found for EID ${eid}`)
+    }
+    const delegate = DELEGATES[eid]
+    if (!delegate) {
+        throw new Error(`No delegate found for EID ${eid}`)
+    }
     return {
-        owner: OWNERS[eid] ?? DEFAULT_OWNER,
-        delegate: DELEGATES[eid] ?? DEFAULT_DELEGATE,
+        owner,
+        delegate,
     }
 }
 
@@ -100,12 +131,22 @@ export const getEnforcedOptions = (toEid: number) => {
 }
 
 export const getDVNsConfig = (eid: number): [string[], [string[], number]] => {
-    const optionalDVNs = CHAIN_SPECIFIC_OPTIONAL_DVNS[eid] ?? DEFAULT_OPTIONAL_DVNS
-    const optionalDVNSThreshold = CHAIN_SPECIFIC_OPTIONAL_DVNS_THRESHOLD[eid] ?? OPTIONAL_DVNS_THRESHOLD
+    const optionalDVNs = CHAIN_SPECIFIC_OPTIONAL_DVNS[eid]
+    if (!optionalDVNs) {
+        throw new Error(`No optional DVNS found for EID ${eid}`)
+    }
+    const optionalDVNSThreshold = CHAIN_SPECIFIC_OPTIONAL_DVNS_THRESHOLD[eid]
+    if (!optionalDVNSThreshold) {
+        throw new Error(`No optional DVNS threshold found for EID ${eid}`)
+    }
 
     return [REQUIRED_DVNS, [optionalDVNs, optionalDVNSThreshold]]
 }
 
 export const getConfirmations = (eid: number) => {
-    return CHAIN_SPECIFIC_CONFIRMATIONS[eid] ?? DEFAULT_CONFIRMATIONS
+    const confirmations = CHAIN_SPECIFIC_CONFIRMATIONS[eid]
+    if (!confirmations) {
+        throw new Error(`No confirmations found for EID ${eid}`)
+    }
+    return confirmations
 }
