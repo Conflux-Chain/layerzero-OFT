@@ -47,8 +47,17 @@ const DEFAULT_ENFORCED_OPTIONS: OAppEnforcedOption[] = [
     { msgType: 2, optionType: ExecutorOptionType.LZ_RECEIVE, gas: 97_000, value: 0 },
 ]
 
-// no required DVNs
-const REQUIRED_DVNS: string[] = []
+const CHAIN_SPECIFIC_REQUIRED_DVNS: Record<number, string[]> = {
+    // MAINNET
+    [EndpointId.CONFLUX_V2_MAINNET]: ['Conflux'],
+    [EndpointId.ETHEREUM_V2_MAINNET]: ['Conflux'],
+    [EndpointId.KLAYTN_V2_MAINNET]: ['Conflux'],
+    [EndpointId.HYPERLIQUID_V2_MAINNET]: ['Conflux'],
+
+    // Testnet
+    [EndpointId.SEPOLIA_V2_TESTNET]: [],
+    [EndpointId.CONFLUX_V2_TESTNET]: [],
+}
 
 const CHAIN_SPECIFIC_OPTIONAL_DVNS: Record<number, string[]> = {
     // MAINNET
@@ -131,6 +140,10 @@ export const getEnforcedOptions = (toEid: number) => {
 }
 
 export const getDVNsConfig = (eid: number): [string[], [string[], number]] => {
+    const requiredDVNs = CHAIN_SPECIFIC_REQUIRED_DVNS[eid]
+    if (!requiredDVNs) {
+        throw new Error(`No required DVNS found for EID ${eid}`)
+    }
     const optionalDVNs = CHAIN_SPECIFIC_OPTIONAL_DVNS[eid]
     if (!optionalDVNs) {
         throw new Error(`No optional DVNS found for EID ${eid}`)
@@ -140,7 +153,7 @@ export const getDVNsConfig = (eid: number): [string[], [string[], number]] => {
         throw new Error(`No optional DVNS threshold found for EID ${eid}`)
     }
 
-    return [REQUIRED_DVNS, [optionalDVNs, optionalDVNSThreshold]]
+    return [requiredDVNs, [optionalDVNs, optionalDVNSThreshold]]
 }
 
 export const getConfirmations = (eid: number) => {
