@@ -49,10 +49,10 @@ const DEFAULT_ENFORCED_OPTIONS: OAppEnforcedOption[] = [
 
 const CHAIN_SPECIFIC_REQUIRED_DVNS: Record<number, string[]> = {
     // MAINNET
-    [EndpointId.CONFLUX_V2_MAINNET]: ['Conflux'],
-    [EndpointId.ETHEREUM_V2_MAINNET]: ['Conflux'],
-    [EndpointId.KLAYTN_V2_MAINNET]: ['Conflux'],
-    [EndpointId.HYPERLIQUID_V2_MAINNET]: ['Conflux'],
+    [EndpointId.CONFLUX_V2_MAINNET]: ['Conflux', 'Canary'],
+    [EndpointId.ETHEREUM_V2_MAINNET]: ['Conflux', 'Canary'],
+    [EndpointId.KLAYTN_V2_MAINNET]: ['Conflux', 'Canary'],
+    [EndpointId.HYPERLIQUID_V2_MAINNET]: ['Conflux', 'Canary'],
 
     // Testnet
     [EndpointId.SEPOLIA_V2_TESTNET]: [],
@@ -61,10 +61,10 @@ const CHAIN_SPECIFIC_REQUIRED_DVNS: Record<number, string[]> = {
 
 const CHAIN_SPECIFIC_OPTIONAL_DVNS: Record<number, string[]> = {
     // MAINNET
-    [EndpointId.CONFLUX_V2_MAINNET]: ['Canary', 'Horizen', 'Deutsche Telekom'],
-    [EndpointId.ETHEREUM_V2_MAINNET]: ['Canary', 'Horizen', 'Deutsche Telekom'],
-    [EndpointId.KLAYTN_V2_MAINNET]: ['Canary', 'Horizen', 'Deutsche Telekom'],
-    [EndpointId.HYPERLIQUID_V2_MAINNET]: ['Canary', 'Horizen', 'Deutsche Telekom'],
+    [EndpointId.CONFLUX_V2_MAINNET]: ['Horizen', 'Deutsche Telekom'],
+    [EndpointId.ETHEREUM_V2_MAINNET]: ['Horizen', 'Deutsche Telekom'],
+    [EndpointId.KLAYTN_V2_MAINNET]: ['Horizen', 'Deutsche Telekom'],
+    [EndpointId.HYPERLIQUID_V2_MAINNET]: ['Horizen', 'Deutsche Telekom'],
 
     // Testnet
     [EndpointId.SEPOLIA_V2_TESTNET]: ['LayerZero Labs'],
@@ -73,10 +73,10 @@ const CHAIN_SPECIFIC_OPTIONAL_DVNS: Record<number, string[]> = {
 
 const CHAIN_SPECIFIC_OPTIONAL_DVNS_THRESHOLD: Record<number, number> = {
     // MAINNET
-    [EndpointId.CONFLUX_V2_MAINNET]: 2,
-    [EndpointId.ETHEREUM_V2_MAINNET]: 2,
-    [EndpointId.HYPERLIQUID_V2_MAINNET]: 2,
-    [EndpointId.KLAYTN_V2_MAINNET]: 2,
+    [EndpointId.CONFLUX_V2_MAINNET]: 1,
+    [EndpointId.ETHEREUM_V2_MAINNET]: 1,
+    [EndpointId.HYPERLIQUID_V2_MAINNET]: 1,
+    [EndpointId.KLAYTN_V2_MAINNET]: 1,
 
     // TESTNET
     [EndpointId.SEPOLIA_V2_TESTNET]: 1,
