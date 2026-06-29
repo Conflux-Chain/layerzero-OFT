@@ -47,15 +47,24 @@ const DEFAULT_ENFORCED_OPTIONS: OAppEnforcedOption[] = [
     { msgType: 2, optionType: ExecutorOptionType.LZ_RECEIVE, gas: 97_000, value: 0 },
 ]
 
-// no required DVNs
-const REQUIRED_DVNS: string[] = []
+const CHAIN_SPECIFIC_REQUIRED_DVNS: Record<number, string[]> = {
+    // MAINNET
+    [EndpointId.CONFLUX_V2_MAINNET]: ['Conflux', 'Canary'],
+    [EndpointId.ETHEREUM_V2_MAINNET]: ['Conflux', 'Canary'],
+    [EndpointId.KLAYTN_V2_MAINNET]: ['Conflux', 'Canary'],
+    [EndpointId.HYPERLIQUID_V2_MAINNET]: ['Conflux', 'Canary'],
+
+    // Testnet
+    [EndpointId.SEPOLIA_V2_TESTNET]: [],
+    [EndpointId.CONFLUX_V2_TESTNET]: [],
+}
 
 const CHAIN_SPECIFIC_OPTIONAL_DVNS: Record<number, string[]> = {
     // MAINNET
-    [EndpointId.CONFLUX_V2_MAINNET]: ['Canary', 'Horizen', 'Deutsche Telekom'],
-    [EndpointId.ETHEREUM_V2_MAINNET]: ['Canary', 'Horizen', 'Deutsche Telekom'],
-    [EndpointId.KLAYTN_V2_MAINNET]: ['Canary', 'Horizen', 'Deutsche Telekom'],
-    [EndpointId.HYPERLIQUID_V2_MAINNET]: ['Canary', 'Horizen', 'Deutsche Telekom'],
+    [EndpointId.CONFLUX_V2_MAINNET]: ['Horizen', 'Deutsche Telekom'],
+    [EndpointId.ETHEREUM_V2_MAINNET]: ['Horizen', 'Deutsche Telekom'],
+    [EndpointId.KLAYTN_V2_MAINNET]: ['Horizen', 'Deutsche Telekom'],
+    [EndpointId.HYPERLIQUID_V2_MAINNET]: ['Horizen', 'Deutsche Telekom'],
 
     // Testnet
     [EndpointId.SEPOLIA_V2_TESTNET]: ['LayerZero Labs'],
@@ -64,10 +73,10 @@ const CHAIN_SPECIFIC_OPTIONAL_DVNS: Record<number, string[]> = {
 
 const CHAIN_SPECIFIC_OPTIONAL_DVNS_THRESHOLD: Record<number, number> = {
     // MAINNET
-    [EndpointId.CONFLUX_V2_MAINNET]: 2,
-    [EndpointId.ETHEREUM_V2_MAINNET]: 2,
-    [EndpointId.HYPERLIQUID_V2_MAINNET]: 2,
-    [EndpointId.KLAYTN_V2_MAINNET]: 2,
+    [EndpointId.CONFLUX_V2_MAINNET]: 1,
+    [EndpointId.ETHEREUM_V2_MAINNET]: 1,
+    [EndpointId.HYPERLIQUID_V2_MAINNET]: 1,
+    [EndpointId.KLAYTN_V2_MAINNET]: 1,
 
     // TESTNET
     [EndpointId.SEPOLIA_V2_TESTNET]: 1,
@@ -131,6 +140,10 @@ export const getEnforcedOptions = (toEid: number) => {
 }
 
 export const getDVNsConfig = (eid: number): [string[], [string[], number]] => {
+    const requiredDVNs = CHAIN_SPECIFIC_REQUIRED_DVNS[eid]
+    if (!requiredDVNs) {
+        throw new Error(`No required DVNS found for EID ${eid}`)
+    }
     const optionalDVNs = CHAIN_SPECIFIC_OPTIONAL_DVNS[eid]
     if (!optionalDVNs) {
         throw new Error(`No optional DVNS found for EID ${eid}`)
@@ -140,7 +153,7 @@ export const getDVNsConfig = (eid: number): [string[], [string[], number]] => {
         throw new Error(`No optional DVNS threshold found for EID ${eid}`)
     }
 
-    return [REQUIRED_DVNS, [optionalDVNs, optionalDVNSThreshold]]
+    return [requiredDVNs, [optionalDVNs, optionalDVNSThreshold]]
 }
 
 export const getConfirmations = (eid: number) => {
