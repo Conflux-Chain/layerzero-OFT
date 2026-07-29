@@ -89,7 +89,7 @@ const CHAIN_SPECIFIC_CONFIRMATIONS: Record<number, number> = {
     [EndpointId.SEPOLIA_V2_TESTNET]: 2,
 
     // MAINNET
-    [EndpointId.CONFLUX_V2_MAINNET]: 300,
+    [EndpointId.CONFLUX_V2_MAINNET]: 500,
     [EndpointId.ETHEREUM_V2_MAINNET]: 15,
     [EndpointId.HYPERLIQUID_V2_MAINNET]: 1,
     [EndpointId.KLAYTN_V2_MAINNET]: 5,
